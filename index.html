@@ -27,6 +27,16 @@
     #latest p { color: #deebe6; font-size: 1.06rem; margin-bottom: 24px }
     #latest a { display: inline-block; color: #103d42; background: #bbf6d9; padding: 10px 17px; border-radius: 28px; font-weight: 650; font-size: .9rem; text-decoration: none }
     #latest a:hover { background: white }
+    #ask { background: #e6f3ec; margin-top: 24px; padding: clamp(18px, 3vw, 32px); border-radius: 18px }
+    #ask h2 { font-size: 1.95rem }
+    #ask p { margin: 8px 0 16px }
+    #ask form, #suggestions { display: flex; gap: 8px; flex-wrap: wrap }
+    #ask input { flex: 1 1 200px; min-width: 0 }
+    #ask button { border: 1px solid #83aa9e; border-radius: 20px; padding: 8px 14px; font: inherit; font-size: .9rem; cursor: pointer; color: #103d42; background: transparent }
+    #ask form button, #ask button:hover { background: #103d42; color: white }
+    #ask form button { border-radius: 8px; padding-inline: 24px }
+    #suggestions { margin-top: 12px }
+    #answer:not(:empty) { border-left: 3px solid #06695f; margin-top: 20px; padding-left: 16px }
     #archive { padding: 48px 0 }
     input { width: min(100%, 320px); color: inherit; background: white; font: inherit; border: 1px solid #96aaa5; padding: 10px 15px; border-radius: 8px }
     #count, time { font: 600 .85rem monospace }
@@ -53,7 +63,7 @@
 <body>
   <header>
     <a href="https://sujithannadhurai-glitch.github.io/">Sujitha Annadhurai ↗</a>
-    <nav><a href="#archive">Archive</a><a href="#about">How it works</a></nav>
+    <nav><a href="#ask" hidden>Ask</a><a href="#archive">Archive</a><a href="#about">How it works</a></nav>
   </header>
   <main>
     <div class="intro">
@@ -79,6 +89,16 @@
         <path stroke="#103d42" stroke-width="4" d="M251 115q12 0 18 10 6-10 19-10m12-21q8 0 12 7 4-7 12-7"/>
       </svg>
     </article>
+    <section id="ask" hidden aria-labelledby="ask-title">
+      <h2 id="ask-title">Ask Salesforce Brief</h2>
+      <p>Try a question or choose one below. Saved answers come from published briefs. Your question stays in this browser.</p>
+      <form>
+        <input aria-label="Question about published briefs" placeholder="What’s the latest update?" maxlength="250" autocomplete="off" required>
+        <button type="submit">Ask</button>
+      </form>
+      <div id="suggestions"></div>
+      <div id="answer" role="status" aria-atomic="true"></div>
+    </section>
     <section id="archive">
       <div class="tools">
         <h2>Brief archive</h2>
@@ -113,7 +133,7 @@
     latest.querySelector(".copy").append(first.querySelector(".story").cloneNode(true));
     latest.hidden = false;
 
-    const search = document.querySelector("input");
+    const search = document.querySelector("#archive input");
     const count = document.querySelector("#count");
     function filterArchive() {
       const query = search.value.trim().toLowerCase();
@@ -128,6 +148,76 @@
     search.hidden = false;
     search.addEventListener("input", filterArchive);
     filterArchive();
+
+    const question = document.querySelector("#ask input");
+    const answer = document.querySelector("#answer");
+    const suggestions = document.querySelector("#suggestions");
+    const claude = document.getElementById("brief-2026-12-23");
+    const topics = [
+      {
+        entry: first,
+        prompts: ["What's the latest update?", "What is the latest brief?", "Latest news", "What's new?", "Latest brief"],
+        text: first.querySelector(".story p").textContent
+      },
+      {
+        entry: claude,
+        prompts: ["Which teams can use Salesforce in Claude?", "Who can use Salesforce in Claude?", "Which teams are included?", "Which teams?", "Who is it for?"],
+        text: "The announcement names marketing, commerce and revenue teams."
+      },
+      {
+        entry: claude,
+        prompts: ["What can teams do in Claude?", "What can I do with Salesforce in Claude?", "What can Salesforce in Claude do?", "What are the new skills?", "What are the prebuilt skills?"],
+        text: "Teams can use prebuilt skills to plan and run marketing campaigns directly in Claude."
+      },
+      {
+        entry: claude,
+        prompts: ["Is Salesforce in Claude generally available?", "Is Salesforce in Claude available?", "Is Salesforce in Claude GA?", "Is it generally available?"],
+        text: "Yes. The Salesforce in Claude announcement describes general availability."
+      }
+    ].filter(topic => topic.entry);
+
+    function normalize(text) {
+      return text.toLowerCase().replace(/[’']/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
+        .replace(/^what is /, "whats ").replace(/^what teams /, "which teams ");
+    }
+
+    function respond() {
+      const query = normalize(question.value);
+      const match = topics.find(topic => topic.prompts.some(prompt => normalize(prompt) === query));
+      answer.replaceChildren();
+      if (!match) {
+        answer.textContent = query ? "I don’t have a saved answer for that. Try a suggested question or search the archive below." : "Please enter a question.";
+        return;
+      }
+      const reply = document.createElement("p");
+      reply.textContent = match.text;
+      const citation = document.createElement("a");
+      citation.href = "#" + match.entry.id;
+      citation.textContent = match.entry.querySelector("strong").textContent;
+      citation.addEventListener("click", () => {
+        search.value = "";
+        filterArchive();
+        match.entry.open = true;
+      });
+      answer.append(reply, citation, " · ", match.entry.querySelector(".story a").cloneNode(true));
+    }
+
+    for (const topic of topics) {
+      const button = document.createElement("button");
+      button.textContent = topic.prompts[0];
+      button.addEventListener("click", () => {
+        question.value = button.textContent;
+        respond();
+      });
+      suggestions.append(button);
+    }
+    question.addEventListener("input", () => answer.replaceChildren());
+    document.querySelector("#ask form").addEventListener("submit", event => {
+      event.preventDefault();
+      respond();
+    });
+    document.querySelector("#ask").hidden = false;
+    document.querySelector('a[href="#ask"]').hidden = false;
   </script>
 </body>
 </html>

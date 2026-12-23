@@ -6,6 +6,10 @@ Salesforce Brief turns several official Salesforce feeds into **one short develo
 
 ## Publishing and the archive
 
+**Ask Salesforce Brief** matches typed questions to saved phrases in [index.html](./index.html), ignoring case and punctuation. Visitors can also choose a suggested question. Answers link to the published brief and Salesforce source. No question is sent to a server or model. Unknown questions get a suggestion to search the archive instead.
+
+The latest-update answer follows the newest edition automatically. To add a topic, add a `topics` entry referencing the published `brief-YYYY-MM-DD` element, with a reviewed answer and alternative phrasings. The first phrasing becomes the suggested question.
+
 [history.json](./history.json) stores every edition, including the original title and link, summary, publication day and source date. An optional `headline` changes only the displayed title. The site features the newest brief and lets readers search or expand all editions. Search runs in the browser without an API key.
 
 After reviewing the local output, run `node daily.mjs --build` to rebuild the archive from history without network requests. Open `index.html` locally, run `npm test`, then commit both history and HTML to `main` to update GitHub Pages. Keep older records intact. A local `--publish` alone does not deploy the site.
