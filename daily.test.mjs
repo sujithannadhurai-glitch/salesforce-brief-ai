@@ -2,6 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseFeed, candidates, validate, render, requestGemini } from "./daily.mjs";
+import findBriefs from "./search.js";
+
+test("questions find older and newly added briefs without preset prompts", () => {
+  const older = { title: "Campaigns in Claude", summary: "Marketing teams plan campaigns." };
+  const newer = { title: "Flow testing", summary: "Teams can test flows." };
+  const briefs = [newer, older];
+  assert.deepEqual(findBriefs("Tell me about marketing campaign", briefs), [older]);
+  assert.deepEqual(findBriefs("What's new in FLOWS?", briefs), [newer]);
+  assert.deepEqual(findBriefs("Which teams?", briefs), briefs);
+  assert.deepEqual(findBriefs("What does Salesforce cost?", briefs), []);
+  assert.deepEqual(findBriefs("Claude pricing?", briefs), []);
+});
 
 test("temporary outages back off and stop on recovery", async () => {
   const delays = [];

@@ -91,7 +91,7 @@
     </article>
     <section id="ask" hidden aria-labelledby="ask-title">
       <h2 id="ask-title">Ask Salesforce Brief</h2>
-      <p>Try a question or choose one below. Saved answers come from published briefs. Your question stays in this browser.</p>
+      <p>Ask about a topic across all published briefs. Search uses keywords and stays in your browser.</p>
       <form>
         <input aria-label="Question about published briefs" placeholder="What’s the latest update?" maxlength="250" autocomplete="off" required>
         <button type="submit">Ask</button>
@@ -124,6 +124,7 @@
   <footer>Independent publication · AI-assisted
     <a href="https://github.com/sujithannadhurai-glitch/salesforce-brief-ai">View the project on GitHub ↗</a>
   </footer>
+  <script src="./search.js"></script>
   <script>
     const entries = [...document.querySelectorAll("#archive details")];
     const latest = document.querySelector("#latest");
@@ -152,6 +153,11 @@
     const question = document.querySelector("#ask input");
     const answer = document.querySelector("#answer");
     const suggestions = document.querySelector("#suggestions");
+    const archive = entries.map(entry => ({
+      entry,
+      title: entry.querySelector("strong").textContent,
+      summary: entry.querySelector(".story p").textContent
+    }));
     const claude = document.getElementById("brief-2026-12-23");
     const topics = [
       {
@@ -185,10 +191,17 @@
       const query = normalize(question.value);
       const match = topics.find(topic => topic.prompts.some(prompt => normalize(prompt) === query));
       answer.replaceChildren();
-      if (!match) {
-        answer.textContent = query ? "I don’t have a saved answer for that. Try a suggested question or search the archive below." : "Please enter a question.";
+      if (match) return showAnswer(match);
+      const results = findBriefs(query, archive);
+      if (!results.length) {
+        answer.textContent = query ? "I couldn’t find a matching brief. Try a product name or a shorter question." : "Please enter a question.";
         return;
       }
+      answer.append("Related published briefs · keyword matches");
+      for (const result of results) showAnswer({ entry: result.entry, text: result.summary });
+    }
+
+    function showAnswer(match) {
       const reply = document.createElement("p");
       reply.textContent = match.text;
       const citation = document.createElement("a");

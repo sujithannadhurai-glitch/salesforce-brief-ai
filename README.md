@@ -6,9 +6,7 @@ Salesforce Brief turns several official Salesforce feeds into **one short develo
 
 ## Publishing and the archive
 
-**Ask Salesforce Brief** matches typed questions to saved phrases in [index.html](./index.html), ignoring case and punctuation. Visitors can also choose a suggested question. Answers link to the published brief and Salesforce source. No question is sent to a server or model. Unknown questions get a suggestion to search the archive instead.
-
-The latest-update answer follows the newest edition automatically. To add a topic, add a `topics` entry referencing the published `brief-YYYY-MM-DD` element, with a reviewed answer and alternative phrasings. The first phrasing becomes the suggested question.
+**Ask Salesforce Brief** keeps reviewed answers for suggested questions. For other questions, [search.js](./search.js) searches every published headline and summary, including new editions, without manual question setup. It ignores common filler words, requires a majority of distinct keywords to match and ranks by matches, then headline hits, then newest first. It shows up to three original summaries with citations, not generated answers. If nothing matches, it suggests rephrasing. Questions stay in the browser; no API key or model calls are needed.
 
 [history.json](./history.json) stores every edition, including the original title and link, summary, publication day and source date. An optional `headline` changes only the displayed title. The site features the newest brief and lets readers search or expand all editions. Search runs in the browser without an API key.
 
@@ -68,6 +66,6 @@ Gemini HTTP 500, 502, 503 and 504 responses trigger retries after 5 and 10 secon
 
 ## Tests and repository guide
 
-[daily.test.mjs](./daily.test.mjs) contains six tests covering feed links, date boundaries, duplicate history, invalid model responses, HTML preservation and retry behavior. The [GitHub Actions workflow](./.github/workflows/test.yml) runs these tests on pushes and pull requests without a Gemini key.
+[daily.test.mjs](./daily.test.mjs) covers archive search, feed links, date boundaries, duplicate history, invalid model responses, HTML preservation and retry behavior. The [GitHub Actions workflow](./.github/workflows/test.yml) runs these tests on pushes and pull requests without a Gemini key.
 
 To trace a run, start at `main()` in [daily.mjs](./daily.mjs). For the available npm commands and pinned parser version, see [package.json](./package.json) and [package-lock.json](./package-lock.json).
