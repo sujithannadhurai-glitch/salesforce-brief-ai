@@ -81,20 +81,36 @@ export function validate(items, { index, summary, evidence }) {
 const escape = text => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-export function render(html, post) {
+const dateLabel = iso => new Intl.DateTimeFormat("en-GB", {
+  timeZone: "UTC", day: "numeric", month: "short", year: "numeric"
+}).format(new Date(iso));
+
+export function render(html, history) {
   const region = /<!-- salesforce-update:start -->[\s\S]*?<!-- salesforce-update:end -->/g;
-  if (html.match(region)?.length !== 1) throw new Error("Expected one portfolio update section");
-  return html.replace(region, () => `<!-- salesforce-update:start -->
-                <h4>${escape(post.title)}</h4>
-                <p>${escape(post.summary)}</p>
-                <a class="inline-link" href="${escape(post.link)}">Salesforce source · <time datetime="${day(post.date)}">${day(post.date)}</time> ↗</a>
-                <!-- salesforce-update:end -->`);
+  if (html.match(region)?.length !== 1 || !history.length) throw new Error("Expected one populated archive");
+  const posts = [...history].sort((a, b) => b.day.localeCompare(a.day));
+  const entries = posts.map(post => {
+    if (!feeds.some(feed => post.link.startsWith(feed.slice(0, feed.lastIndexOf("feed"))))) {
+      throw new Error("Unexpected archive source");
+    }
+    return `<details id="brief-${escape(post.day)}">
+      <summary><time datetime="${escape(post.day)}">${dateLabel(post.day)}</time><strong>${escape(post.headline || post.title)}</strong></summary>
+      <div class="story">
+        <p>${escape(post.summary)}</p>
+        <a href="${escape(post.link)}">Salesforce source · ${dateLabel(post.sourceDay)} ↗</a>
+      </div>
+    </details>`;
+  });
+  return html.replace(region, () => `<!-- salesforce-update:start -->\n    ${entries.join("\n    ")}\n    <!-- salesforce-update:end -->`);
 }
 
 async function main() {
   const file = new URL("./index.html", import.meta.url);
   const log = new URL("history.json", import.meta.url);
   const history = JSON.parse(await readFile(log, "utf8"));
+  if (process.argv.includes("--build")) {
+    return writeFile(file, render(await readFile(file, "utf8"), history));
+  }
   const now = Date.now();
   const results = await Promise.allSettled(feeds.map(async feed => {
     const response = await fetch(feed, { signal: AbortSignal.timeout(20000) });
@@ -117,10 +133,10 @@ async function main() {
   if (check) return console.log(post ? "Gemini returned a validated summary. Nothing published." :
     "Gemini responded but selected no suitable update. Nothing published.");
   if (!post) return console.log("No qualifying product update.");
-  const html = render(await readFile(file, "utf8"), post);
-  history.push({ day: day(now), title: post.title, link: post.link });
-  await writeFile(file, html);
+  history.push({ day: day(now), sourceDay: day(post.date), title: post.title, link: post.link, summary: post.summary });
+  const html = render(await readFile(file, "utf8"), history);
   await writeFile(log, JSON.stringify(history, null, 2) + "\n");
+  await writeFile(file, html);
 }
 
 if (import.meta.main) await main();

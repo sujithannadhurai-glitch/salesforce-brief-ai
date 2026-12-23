@@ -64,13 +64,16 @@ test("invalid citations, links and invented article IDs cannot publish", () => {
 test("render replaces only the update and uses the feed URL, not model metadata", async () => {
   const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
   const post = validate([article], { index: 0, summary, evidence, link: "https://example.org" });
-  const output = render(html, post);
-  assert.equal(output.match(/id="salesforce-updates"/g)?.length, 1);
-  assert.ok(output.includes('id="agent-title"') && output.includes('class="agent-sample"'));
-  assert.ok(output.includes("<h4>Flows &amp; testing</h4>"));
+  const prior = JSON.parse(await readFile(new URL("./history.json", import.meta.url), "utf8"));
+  const history = [...prior, { ...post, day: "2099-01-02", sourceDay: "2099-01-01" }];
+  const output = render(html, history);
+  assert.ok(output.indexOf("brief-2099-01-02") < output.indexOf(`brief-${prior[0].day}`));
+  assert.ok(output.includes(prior[0].link));
+  assert.equal(output.match(/<details id="brief-/g).length, history.length);
+  assert.ok(output.includes("2 Jan 2099") && output.includes("1 Jan 2099"));
   assert.ok(output.includes(`href="${article.link}"`));
   assert.ok(output.includes("Flows &amp; testing") && output.includes(summary));
   const surrounding = text => text.split(/<!-- salesforce-update:start -->[\s\S]*?<!-- salesforce-update:end -->/);
   assert.deepEqual(surrounding(output), surrounding(html));
-  assert.equal(render(output, post), output);
+  assert.equal(render(output, history), output);
 });

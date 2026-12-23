@@ -1,6 +1,9 @@
 [
   {
     "day": "2026-12-23",
+    "sourceDay": "2026-12-15",
+    "headline": "Salesforce in Claude is now generally available",
+    "summary": "Salesforce has added prebuilt skills for marketing, commerce, and revenue teams. Teams can use these skills to plan and run marketing campaigns directly in Claude.",
     "title": "Salesforce in Claude Expands to Marketing, Revenue, and Commerce Teams, Now Generally Available",
     "link": "https://www.salesforce.com/news/stories/salesforce-in-claude-ga-announcement/"
   }

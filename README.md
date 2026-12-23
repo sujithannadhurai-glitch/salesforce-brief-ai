@@ -2,7 +2,13 @@
 
 Salesforce Brief turns several official Salesforce feeds into **one short developer update, or none**. It separates two decisions: JavaScript decides which articles are eligible, and Gemini decides whether any of them describe a concrete product change worth summarizing.
 
-[See the portfolio example](https://sujithannadhurai-glitch.github.io/#salesforce-updates) · [Browse the source](./daily.mjs) · [View test runs](https://github.com/sujithannadhurai-glitch/salesforce-brief-ai/actions)
+[Read the latest brief and search the archive](https://sujithannadhurai-glitch.github.io/salesforce-brief-ai/) · [Browse the source](./daily.mjs) · [View test runs](https://github.com/sujithannadhurai-glitch/salesforce-brief-ai/actions)
+
+## Publishing and the archive
+
+[history.json](./history.json) stores every edition, including the original title and link, summary, publication day and source date. An optional `headline` changes only the displayed title. The site features the newest brief and lets readers search or expand all editions. Search runs in the browser without an API key.
+
+After reviewing the local output, run `node daily.mjs --build` to rebuild the archive from history without network requests. Open `index.html` locally, run `npm test`, then commit both history and HTML to `main` to update GitHub Pages. Keep older records intact. A local `--publish` alone does not deploy the site.
 
 ## Example brief
 

@@ -3,25 +3,131 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Salesforce Brief</title>
+  <title>Salesforce Brief | Sujitha Annadhurai</title>
+  <meta name="description" content="Search short, AI-assisted Salesforce product updates by Sujitha Annadhurai and read the original announcements.">
   <style>
-    body { margin: 10vh auto; max-width: 42rem; padding: 1rem; background: #f5f1eb; color: #30251f; font: 1.1rem/1.6 system-ui, sans-serif; }
-    h1, h4 { font: bold 2rem/1.15 Georgia, serif; margin: .75rem 0; }
-    a { color: #75472c; }
-    article { background: #fcfaf6; border: 1px solid #e2d6c9; border-radius: 1rem; padding: 1.5rem; }
+    * { box-sizing: border-box }
+    body { margin: auto; width: min(1100px, 90%); background: #faf9f3; color: #102f33; font: 1rem/1.6 system-ui,sans-serif }
+    a { color: inherit; text-underline-offset: 4px }
+    a:hover, summary:hover { text-decoration: underline; text-decoration-thickness: 2px }
+    header, nav, footer, .tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap }
+    header, footer { padding: 20px 0; font-size: .9rem }
+    header { border-bottom: 2px solid }
+    nav a, header a { text-decoration: none; font-weight: 600 }
+    h1, h2, strong { font: normal 2.3rem/1.09 Georgia,serif; letter-spacing: -.035em; margin: 0 }
+    h1 { font-size: clamp(2.6rem, 7vw, 5.8rem); letter-spacing: -.06em }
+    em, .story a, #count { color: #06695f }
+    .intro { padding: 36px 0 30px }
+    .intro p { margin: 8px 0 0; color: #455e5d }
+    #latest { background: #103d42; color: #fffdf4; border-radius: 18px; overflow: hidden; position: relative; isolation: isolate }
+    #latest svg { position: absolute; right: 0; bottom: 0; width: 43%; z-index: -1 }
+    .copy { width: 64%; padding: clamp(24px, 4vw, 52px) }
+    .label { font: bold .78rem monospace; text-transform: uppercase; letter-spacing: .09em; color: #a2ebd1 }
+    #latest h2 { font-size: clamp(2rem, 4vw, 3.25rem); margin-top: 18px }
+    #latest p { color: #deebe6; font-size: 1.06rem; margin-bottom: 24px }
+    #latest a { display: inline-block; color: #103d42; background: #bbf6d9; padding: 10px 17px; border-radius: 28px; font-weight: 650; font-size: .9rem; text-decoration: none }
+    #latest a:hover { background: white }
+    #archive { padding: 48px 0 }
+    input { width: min(100%, 320px); color: inherit; background: white; font: inherit; border: 1px solid #96aaa5; padding: 10px 15px; border-radius: 8px }
+    #count, time { font: 600 .85rem monospace }
+    details, footer { border-top: 1px solid #b9cbc5 }
+    summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 130px 1fr auto; align-items: center; padding: 22px 0; gap: 10px }
+    summary::-webkit-details-marker { display: none }
+    summary::after { content: "+"; font-size: 1.6rem }
+    details[open] summary::after { content: "−" }
+    strong { font-size: 1.55rem; letter-spacing: -.02em }
+    details .story { margin: 0 0 24px 140px; max-width: 65ch }
+    .story p { margin-top: 0 }
+    #about { max-width: 70ch; padding-bottom: 28px }
+    #about h2 { font-size: 1.7rem }
+    @media (max-width: 760px) {
+      .copy { width: 100%; padding-bottom: 0 }
+      #latest svg { display: block; position: static; width: min(85%, 320px); margin: 0 0 0 auto }
+      summary { grid-template-columns: 1fr auto }
+      time { grid-column: 1 / -1 }
+      details .story { margin-left: 0 }
+      .tools input { width: 100% }
+    }
   </style>
 </head>
 <body>
-  <main id="salesforce-updates">
-    <h1 id="agent-title">Salesforce Brief</h1>
-    <p>AI-assisted summaries of official Salesforce announcements.</p>
-    <article class="agent-sample">
-      <!-- salesforce-update:start -->
-      <h4>Salesforce in Claude is now generally available</h4>
-      <p>Salesforce has added prebuilt skills for marketing, commerce, and revenue teams. Teams can use these skills to plan and run marketing campaigns directly in Claude.</p>
-      <a href="https://www.salesforce.com/news/stories/salesforce-in-claude-ga-announcement/">Salesforce News &middot; 15 Dec 2026</a>
-      <!-- salesforce-update:end -->
+  <header>
+    <a href="https://sujithannadhurai-glitch.github.io/">Sujitha Annadhurai ↗</a>
+    <nav><a href="#archive">Archive</a><a href="#about">How it works</a></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Salesforce <em>Brief</em></h1>
+      <p>Product news for Salesforce developers. Short reads, with the original sources.</p>
+    </div>
+    <article id="latest" hidden>
+      <div class="copy">
+        <div class="label">Latest brief &nbsp; / &nbsp; <span></span></div>
+        <h2></h2>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 460 350" fill="none">
+        <circle cx="285" cy="173" r="114" fill="#ffce85"/>
+        <g stroke="#b7e7d4" opacity=".4">
+          <circle cx="285" cy="173" r="132"/><circle cx="285" cy="173" r="151"/>
+          <path d="M40 130h171m-107 12h128m110-33h118m-92 14h49"/>
+        </g>
+        <path fill="#65c9b1" d="M20 350 220 163l64 58 58-66 118 97v98"/>
+        <path fill="#eff8d6" d="m163 216 57-53 35 32-30-11-10 13-8-8z"/>
+        <path fill="#208981" d="M0 350 140 233l95 62 151-105 74 47v113"/>
+        <path fill="#082e36" d="M0 350Q134 259 310 294L460 237V350"/>
+        <path fill="#abedd1" d="M116 350c37-36 204-28 147-55-42-20 39-29 59-34-43 14-68 17-34 30 81 31-58 32-80 59"/>
+        <path stroke="#103d42" stroke-width="4" d="M251 115q12 0 18 10 6-10 19-10m12-21q8 0 12 7 4-7 12-7"/>
+      </svg>
     </article>
+    <section id="archive">
+      <div class="tools">
+        <h2>Brief archive</h2>
+        <input type="search" aria-label="Search published briefs" placeholder="Search titles, topics or dates" hidden>
+      </div>
+      <p id="count" role="status"></p>
+      <!-- salesforce-update:start -->
+    <details id="brief-2026-12-23">
+      <summary><time datetime="2026-12-23">23 Dec 2026</time><strong>Salesforce in Claude is now generally available</strong></summary>
+      <div class="story">
+        <p>Salesforce has added prebuilt skills for marketing, commerce, and revenue teams. Teams can use these skills to plan and run marketing campaigns directly in Claude.</p>
+        <a href="https://www.salesforce.com/news/stories/salesforce-in-claude-ga-announcement/">Salesforce source · 15 Dec 2026 ↗</a>
+      </div>
+    </details>
+    <!-- salesforce-update:end -->
+    </section>
+    <section id="about">
+      <h2>How it works</h2>
+      <p>My Node.js agent filters official Salesforce feeds for recent announcements that haven’t appeared here before. Gemini can suggest a short brief or skip the run. The agent checks the supporting quote against the feed excerpt, but that doesn’t guarantee every claim is correct.</p>
+      <p>Archive dates show when I published each brief. The date on the source link is when Salesforce published the announcement.</p>
+    </section>
   </main>
+  <footer>Independent publication · AI-assisted
+    <a href="https://github.com/sujithannadhurai-glitch/salesforce-brief-ai">View the project on GitHub ↗</a>
+  </footer>
+  <script>
+    const entries = [...document.querySelectorAll("#archive details")];
+    const latest = document.querySelector("#latest");
+    const first = entries[0];
+    latest.querySelector("span").textContent = first.querySelector("time").textContent;
+    latest.querySelector("h2").textContent = first.querySelector("strong").textContent;
+    latest.querySelector(".copy").append(first.querySelector(".story").cloneNode(true));
+    latest.hidden = false;
+
+    const search = document.querySelector("input");
+    const count = document.querySelector("#count");
+    function filterArchive() {
+      const query = search.value.trim().toLowerCase();
+      let matches = 0;
+      for (const entry of entries) {
+        const text = `${entry.textContent} ${entry.querySelector("time").dateTime}`;
+        entry.hidden = !text.toLowerCase().includes(query);
+        if (!entry.hidden) matches++;
+      }
+      count.textContent = matches ? `${matches} brief${matches === 1 ? "" : "s"}` : "No matches. Try another term or clear the search.";
+    }
+    search.hidden = false;
+    search.addEventListener("input", filterArchive);
+    filterArchive();
+  </script>
 </body>
 </html>
