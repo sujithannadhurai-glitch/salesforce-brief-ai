@@ -1,0 +1,11 @@
+{
+  "name": "salesforce-brief-ai",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "preview": "node daily.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  }
+}
